@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Asset Movement Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      padding: 0;
+      max-width: 1200px;
+    }
+
+    h1 {
+      color: #0078D7;
+    }
+
+    form, .return-section, .table-section {
+      margin-bottom: 30px;
+      border: 1px solid #ccc;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 300px;
+      padding: 8px;
+      margin-top: 5px;
+    }
+
+    input[type="file"] {
+      margin-top: 5px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 15px;
+      background: #0078D7;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f4f4f4;
+    }
+
+    a.photo-link {
+      color: #0078D7;
+      text-decoration: none;
+    }
+
+    a.photo-link:hover {
+      text-decoration: underline;
+    }
+
+    @media screen and (max-width: 768px) {
+      input[type="text"],
+      input[type="date"],
+      select {
+        width: 100%;
+      }
+
+      form, .return-section, .table-section {
+        max-width: 100%;
+      }
+
+      .table-section {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 900px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Asset Movement Tracker</h1>
+
+<!-- Microsoft login placeholder -->
+<div id="loginInfo">
+  <p>Logged in as: <span id="userEmail">[Login Required]</span></p>
+</div>
+
+<!-- Movement Request Form -->
+<form id="moveForm">
+  <h2>Move Asset</h2>
+
+  <label for="assetId">Asset ID</label>
+  <input type="text" id="assetId" name="assetId" required />
+
+  <label for="assetName">Asset Name/Description</label>
+  <input type="text" id="assetName" name="assetName" required />
+
+  <label for="newLocation">Location to be moved to:</label>
+  <select id="newLocation" name="newLocation" required>
+    <option value="">-- Select Location --</option>
+    <option value="W3-01-08 Food Pilot Plant">W3-01-08 Food Pilot Plant</option>
+    <option value="W3-03-16 Chemistry Lab">W3-03-16 Chemistry Lab</option>
+    <option value="W3-03-01 Microbiology Lab">W3-03-01 Microbiology Lab</option>
+    <option value="W3-04-02 Food Product Development Lab">W3-04-02 Food Product Development Lab</option>
+    <option value="W3-04-12 Chemical Process Lab">W3-04-12 Chemical Process Lab</option>
+    <option value="W3-05-07/08 Bioprocessing Upstream/Downstream Lab">W3-05-07/08 Bioprocessing Upstream/Downstream Lab</option>
+    <option value="W3-06-01 Analytical Lab">W3-06-01 Analytical Lab</option>
+    <option value="W3-06-02 Pharmaceutical Technology Lab">W3-06-02 Pharmaceutical Technology Lab</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <label for="assetPhoto">Upload Photo of Asset in New Location</label>
+  <input type="file" id="assetPhoto" name="assetPhoto" accept="image/*" required />
+
+  <label for="expectedReturn">Expected Return Date</label>
+  <input type="date" id="expectedReturn" name="expectedReturn" required />
+
+  <button type="submit">Submit Move Request</button>
+</form>
+
+<!-- Section to Mark Asset as Returned -->
+<div class="return-section">
+  <h2>Mark Asset as Returned</h2>
+  <form id="returnForm">
+    <label for="returnAssetId">Asset ID</label>
+    <input type="text" id="returnAssetId" name="returnAssetId" required />
+
+    <label for="returnPhoto">Upload Photo of Asset in Returned Location</label>
+    <input type="file" id="returnPhoto" name="returnPhoto" accept="image/*" required />
+
+    <button type="submit">Mark as Returned</button>
+  </form>
+</div>
+
+<!-- List of Ongoing Moves -->
+<div class="table-section">
+  <h2>Ongoing Moves</h2>
+  <table id="movesTable">
+    <thead>
+      <tr>
+        <th>Asset ID</th>
+        <th>Request Created On</th>
+        <th>Description</th>
+        <th>Moved By</th>
+        <th>To Location</th>
+        <th>Expected Return</th>
+        <th>Move Photo</th>
+        <th>Return Photo</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Example row with photo links -->
+      <tr>
+        <td>A123</td>
+        <td>2025-08-03 09:42</td>
+        <td>Microscope</td>
+        <td>john@school.edu</td>
+        <td>W3-04-12 Chemical Process Lab</td>
+        <td>2025-08-10</td>
+        <td><a class="photo-link" href="https://example.com/movephotos/a123.jpg" target="_blank">View</a></td>
+        <td>—</td> <!-- or link if returned -->
+        <td>Not Returned</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const userEmail = "john@school.edu";
+  document.getElementById('userEmail').textContent = userEmail;
+
+  document.getElementById("moveForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const formData = new FormData();
+    formData.append("assetId", document.getElementById("assetId").value);
+    formData.append("assetName", document.getElementById("assetName").value);
+    formData.append("userId", userEmail);
+    formData.append("newLocation", document.getElementById("newLocation").value);
+    formData.append("assetPhoto", document.getElementById("assetPhoto").files[0]);
+    formData.append("expectedReturn", document.getElementById("expectedReturn").value);
+    formData.append("createdOn", now);
+
+    await fetch("https://your-azure-function-url/api/recordMove", {
+      method: "POST",
+      body: formData
+    });
+
+    alert("Move recorded!");
+    this.reset();
+  });
+
+  document.getElementById("returnForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append("assetId", document.getElementById("returnAssetId").value);
+    formData.append("returnPhoto", document.getElementById("returnPhoto").files[0]);
+
+    await fetch("https://your-azure-function-url/api/markReturn", {
+      method: "POST",
+      body: formData
+    });
+
+    alert("Asset marked as returned.");
+    this.reset();
+  });
+</script>
+
+</body>
+</html>
